@@ -1,5 +1,5 @@
 ---
-title: GitLab CI/CD
+title: GitLab CI/CD PART1
 date: 2026-11-21
 slug: "gitlab-ci-cd"
 ---
@@ -272,6 +272,147 @@ test:
 ```
 
 # include extends
+
++ include：把别的 CI 配置文件引进来。
++ extends：继承别人写好的 Job 配置，自己不用重复写。
+
+用来拆分yaml文件的，拆成主yaml，再引入其他yml，方便管理。
+
+.gitlab-ci.yml:
+
+```yml
+include:
+  - local: 'ci/build.yml'
+  - local: 'ci/test.yml'
+  - local: 'ci/deploy.yml'
+```
+
+ci/build.yml:
+
+```yml
+build:
+  stage: build
+  script:
+    - mvn package
+```
+
+inlcude有常见的几种不同的引入方式：
+
+include 常见的几种方式：
+写法	意思
+local	引入当前项目里的其他 YAML 文件
+remote	引入网上的 YAML 文件
+project	引入其他 GitLab 项目中的 YAML 文件
+template	Gitlab提供的模板
+
+## extends
+
+继承别人写好的Job
+
+痛点：
+
+```yml
+build:
+  image: maven:3.9-eclipse-temurin-17
+  cache:
+    paths:
+      - .m2/repository/
+  script:
+    - mvn package
+
+test:
+  image: maven:3.9-eclipse-temurin-17
+  cache:
+    paths:
+      - .m2/repository/
+  script:
+    - mvn test
+
+check:
+  image: maven:3.9-eclipse-temurin-17
+  cache:
+    paths:
+      - .m2/repository/
+  script:
+    - mvn verify
+```
+
+
+使用 `extends` 先定义一个公共模板，然后让其他的Job再继承它。
+
++ 使用 `.base` 代表的是这是一个被继承的Job。
+
+```yml
+.base:
+  image: maven:3.9-eclipse-temurin-17
+  cache:
+    paths:
+      - .m2/repository/
+```
+
+其他的去继承这个Job，实际上 `extends` 就是直接将 .base里面的东西写入这个里面。
+
+```yml
+.base:
+  image: maven:3.9-eclipse-temurin-17
+  cache:
+    paths:
+      - .m2/repository/
+
+build:
+  extends: .base
+  script:
+    - mvn package
+
+test:
+  extends: .base
+  script:
+    - mvn test
+
+check:
+  extends: .base
+  script:
+    - mvn verify
+```
+
+## include 和 extends 一起使用
+
+公共的放在 `ci/common.yml`
+
+```yml
+.maven-base:
+  image: maven:3.9-eclipse-temurin-17
+  cache:
+    paths:
+      - .m2/repository/
+```
+
+主 .gitlab-ci.yml
+
+```yml
+include:
+  - local: 'ci/common.yml'
+
+stages:
+  - build
+  - test
+
+build:
+  stage: build
+  extends: .maven-base
+  script:
+    - mvn package
+
+test:
+  stage: test
+  extends: .maven-base
+  script:
+    - mvn test
+```
+
+
+
+
 
 
 
