@@ -1,5 +1,5 @@
 ---
-title: GitLab CI/CD PART1
+title: GitLab CI/CD part1
 date: 2026-11-21
 slug: "gitlab-ci-cd"
 ---
